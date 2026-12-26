@@ -1,0 +1,8 @@
+# What the voice says at the start of a chapter.
+L={'GEN':'Livre de la Genèse','EXO':'Livre de l’Exode','LEV':'Livre du Lévitique','NUM':'Livre des Nombres','DEU':'Livre du Deutéronome','JOS':'Livre de Josué','JDG':'Livre des Juges','RUT':'Livre de Ruth','EZR':'Livre d’Esdras','NEH':'Livre de Néhémie','EST':'Livre d’Esther','JOB':'Livre de Job','PRO':'Livre des Proverbes','ECC':'Livre de l’Ecclésiaste','SNG':'Cantique des cantiques','LAM':'Lamentations de Jérémie','ACT':'Actes des Apôtres','ROM':'Lettre aux Romains','GAL':'Lettre aux Galates','EPH':'Lettre aux Éphésiens','PHP':'Lettre aux Philippiens','COL':'Lettre aux Colossiens','TIT':'Lettre à Tite','PHM':'Lettre à Philémon','HEB':'Lettre aux Hébreux','JAS':'Lettre de Jacques','JUD':'Lettre de Jude','REV':'Apocalypse'}
+for c,n in (('ISA','d’Ésaïe'),('JER','de Jérémie'),('EZK','d’Ézéchiel'),('DAN','de Daniel'),('HOS','d’Osée'),('JOL','de Joël'),('AMO','d’Amos'),('OBA','d’Abdias'),('JON','de Jonas'),('MIC','de Michée'),('NAM','de Nahum'),('HAB','d’Habakuk'),('ZEP','de Sophonie'),('HAG','d’Aggée'),('ZEC','de Zacharie'),('MAL','de Malachie')): L[c]='Livre '+n
+for c,n in (('MAT','Matthieu'),('MRK','Marc'),('LUK','Luc'),('JHN','Jean')): L[c]='Évangile selon '+n
+for c,n in (('SA','de Samuel'),('KI','des Rois'),('CH','des Chroniques')): L['1'+c]='Premier livre '+n; L['2'+c]='Deuxième livre '+n
+for c,n in (('CO','aux Corinthiens'),('TH','aux Thessaloniciens'),('TI','à Timothée'),('PE','de Pierre'),('JN','de Jean')): L['1'+c]='Première lettre '+n; L['2'+c]='Deuxième lettre '+n
+L['3JN']='Troisième lettre de Jean'
+def parts(b,c): return ['Livre des Psaumes.','Psaume premier.' if c==1 else f'Psaume {c}.'] if b=='PSA' else [L[b]+'.',f'Chapitre {c}.']
