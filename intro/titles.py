@@ -5,4 +5,4 @@ for c,n in (('MAT','Matthieu'),('MRK','Marc'),('LUK','Luc'),('JHN','Jean')): L[c
 for c,n in (('SA','de Samuel'),('KI','des Rois'),('CH','des Chroniques')): L['1'+c]='Premier livre '+n; L['2'+c]='Deuxième livre '+n
 for c,n in (('CO','aux Corinthiens'),('TH','aux Thessaloniciens'),('TI','à Timothée'),('PE','de Pierre'),('JN','de Jean')): L['1'+c]='Première lettre '+n; L['2'+c]='Deuxième lettre '+n
 L['3JN']='Troisième lettre de Jean'
-def parts(b,c): return ['Livre des Psaumes.','Psaume premier.' if c==1 else f'Psaume {c}.'] if b=='PSA' else [L[b]+'.',f'Chapitre {c}.']
+def parts(b,c): return ['Livre des Psaumes.','Psaume premier.' if c==1 else f'Psaume {c}.'] if b=='PSA' else [L[b]+'.','Chapitre premier.' if c==1 else f'Chapitre {c}.']
