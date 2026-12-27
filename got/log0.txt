@@ -1,0 +1,38 @@
+voxcpm_model_path: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd, zipenhancer_model_path: None, enable_denoiser: False
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Loading AudioVAE from pytorch: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/audiovae.pth
+Running on device: cpu, dtype: bfloat16
+Loading model from safetensors: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors
+Loaded VoxCPM2Model
+design 12.8 s audio in 82.8418881893158
+0 5.4 s in 59
+1 12.2 s in 125
+2 8.3 s in 60
+3 8.8 s in 91
+4 7.7 s in 83
+5 6.4 s in 70
+6 6.6 s in 74
+SPEED 10.2 seconds of work for 1 second of sound
+0 12 56 
+  T มีฟาริสีคนหนึ่งชื่อนิโคเดมัส เป็นสมาชิกสภาการปกครองของยิว 
+  H มีฟ้าริษีคนหนึ่ง ชื่อ Nicodemus เป็นสมาชิกสภาการปกรองของยิว
+1 4 139 
+  T เขามาหาพระเยซูตอนกลางคืนและพูดว่า “รับบี พวกเรารู้ว่าท่านเป็นครูผู้มาจากพระเจ้า เพราะไม่มีใครทำหมายสำคัญที่ท่านทำอยู่ได้ หากพระเจ้าไม่อยู่กับเขา” 
+  H เขามาหาพระเยซูตอนกังคืนและพูดว่า รับดี พวกเรารู้ว่าท่านเป็นครู่ผู้มาจากพระเจ้า เพราะไม่มีใครทำหมายสำคัญที่ท่านทำอยู่ได้ หากพระเจ้าไม่อยู่กับเขา
+2 2 91 
+  T พระเยซูตอบว่า “เราบอกความจริงว่า ไม่มีใครเห็นอาณาจักรของพระเจ้าได้ ถ้าเขาไม่บังเกิดใหม่อีกครั้ง” 
+  H พระเยซูตอบว่า เราบอกความจริงว่า ไม่มีใครเห็นอนาจักรของพระเจ้าได้ ถ้าเขาไม่บังเกิดใหม่อีกครั้ง
+3 5 111 
+  T เพราะพระเจ้ารักโลก จึงได้มอบพระบุตรองค์เดียวของพระองค์ เพื่อใครก็ตามที่เชื่อในพระบุตร จะไม่พินาศแต่มีชีวิตนิรันดร์ 
+  H เพราะพระเจ้ารักโลก จึงได้มอบพระบุตรองค์เดียวของพระองค์เพื่อใครก็ตามที่เชื่อในพระบุตรจะไม่พินาชแต่มีชีวิตนิรัณ
+4 0 101 
+  T พระเจ้าไม่ได้ส่งพระบุตรของพระองค์เข้ามาในโลกเพื่อตัดสินลงโทษโลก แต่เพื่อช่วยโลกให้รอดโดยทางพระบุตรนั้น 
+  H พระเจ้าไม่ได้ส่งพระบุตรของพระองค์เข้ามาในโลกเพื่อตัดสินลงโทษโลกแต่เพื่อช่วยโลกให้รอดโดยทางพระบุตรนั้น
+5 4 69 
+  T พระยาห์เวห์เลี้ยงดูข้าพเจ้าดั่งเหมือนเลี้ยงแกะ ข้าพเจ้าไม่ขาดสิ่งใดเลย 
+  H พระยาเว เลี้ยงดูข้าพเจ้าดั่งเหมือนเลี้ยงแกะข้าพเจ้าไม่ขาดสิ่งใดเลย
+6 6 75 
+  T พระองค์ให้ข้าพเจ้านอนลงในทุ่งหญ้าเขียวขจี พระองค์นำข้าพเจ้าไปยังริมน้ำอันสงบ 
+  H พระองค์ให้ข้าพเจ้านอนลงในทุ่งย่าเขียวขจี พระองค์นำข้าพเจ้าไปอย่างริมน้ำอันสงบ
+RESULT voice 0 letters different 5.1 % A middle-aged Thai man with a deep, warm, calm voice, reading the Bible aloud slowly and clearly
