@@ -1,0 +1,45 @@
+name: Thai John 3
+on:
+  push:
+    branches: [thai-test]
+    paths: ['john3/**','.github/workflows/john3.yml']
+permissions:
+  contents: write
+jobs:
+  v:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.8.0 torchaudio==2.8.0 voxcpm==2.0.3 faster-whisper --extra-index-url https://download.pytorch.org/whl/cpu
+      - shell: bash
+        run: python -u john3/make.py ${{ matrix.i }} 2>&1 | grep -v "it/s" | tee o${{ matrix.i }}.txt; mkdir -p o; cp o${{ matrix.i }}.txt o/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: j${{ matrix.i }}
+          path: o
+  save:
+    needs: v
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: j*
+          path: o
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; pip install -q numpy soundfile
+          [ "$(ls o/*.wav | wc -l)" = 37 ]
+          python3 john3/join.py; grep -h SPEED o/*.txt | tee done/speed.txt
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add done && git commit -qm "Thai John 3" && git pull -q --rebase origin thai-test && git push
