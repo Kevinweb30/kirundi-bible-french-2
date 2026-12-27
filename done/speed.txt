@@ -1,0 +1,6 @@
+SPEED bfloat16 14.11 	: AMD EPYC 9V74 80-Core Processor
+SPEED float32 32.81 	: AMD EPYC 7763 64-Core Processor
+SPEED float32 20.99 	: Intel(R) Xeon(R) 6975P-C
+SPEED float32 31.42 	: AMD EPYC 9V74 80-Core Processor
+SPEED float32 24.09 	: AMD EPYC 9V45 96-Core Processor
+SPEED float32 21.69 	: Intel(R) Xeon(R) 6975P-C
