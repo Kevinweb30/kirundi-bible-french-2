@@ -1,0 +1,22 @@
+name: Collect Thai samples
+on:
+  push:
+    branches: [thai-test]
+    paths: ['.github/workflows/collect.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  get:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 52072633054
+          github-token: ${{ github.token }}
+          path: got
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          ls -la got; git add got && git commit -qm "Finished Thai samples" && git push
