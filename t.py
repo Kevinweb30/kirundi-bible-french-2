@@ -5,10 +5,11 @@ i=int(sys.argv[1])
 D=['A middle-aged Thai man with a deep, warm, calm voice, reading the Bible aloud slowly and clearly','A young Thai man with a gentle, clear voice, narrating an audiobook at a calm steady pace','A Thai woman with a warm, soft, mature voice, reading the Bible aloud slowly and clearly','An older Thai man with a kind, low, peaceful voice, telling a story slowly'][i]
 T=json.load(open('text.json')); V=T['JHN3']+T['PSA23']
 m=VoxCPM.from_pretrained('openbmb/VoxCPM2',load_denoiser=False,optimize=False,device='cpu'); sr=m.tts_model.sample_rate
-t0=time.time(); ref=m.generate(text=f'({D}){V[1]}',cfg_value=2.0,inference_timesteps=10,seed=42+i); sf.write('ref.wav',ref,sr); print('design',len(ref)/sr,'s audio in',time.time()-t0,flush=True)
+def gen(seed,**k): torch.manual_seed(seed); return m.generate(**k)
+t0=time.time(); ref=gen(42+i,text=f'({D}){V[1]}',cfg_value=2.0,inference_timesteps=10); sf.write('ref.wav',ref,sr); print('design',len(ref)/sr,'s audio in',time.time()-t0,flush=True)
 o=[];tt=ta=0;W=[]
 for n,x in enumerate(V):
-    t0=time.time(); a=m.generate(text=x,reference_wav_path='ref.wav',prompt_wav_path='ref.wav',prompt_text=V[1],cfg_value=2.0,inference_timesteps=10,seed=100+n); tt+=time.time()-t0; ta+=len(a)/sr; W.append(np.asarray(a,dtype=np.float32)); o+=[W[-1],np.zeros(int(sr*(.5 if n!=4 else 1.2)),np.float32)]; print(n,round(len(a)/sr,1),'s in',round(time.time()-t0),flush=True)
+    t0=time.time(); a=gen(100+n,text=x,reference_wav_path='ref.wav',prompt_wav_path='ref.wav',prompt_text=V[1],cfg_value=2.0,inference_timesteps=10); tt+=time.time()-t0; ta+=len(a)/sr; W.append(np.asarray(a,dtype=np.float32)); o+=[W[-1],np.zeros(int(sr*(.5 if n!=4 else 1.2)),np.float32)]; print(n,round(len(a)/sr,1),'s in',round(time.time()-t0),flush=True)
 sf.write(f'voice{i}.wav',np.concatenate(o),sr); print('SPEED',round(tt/ta,1),'seconds of work for 1 second of sound',flush=True)
 del m
 from faster_whisper import WhisperModel
