@@ -1,0 +1,31 @@
+name: Add spoken chapter titles
+on:
+  push:
+    branches: [titles]
+    paths: ['intro/**']
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: titles
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          [ ! -e .titles ] || { echo "titles are already there"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r tools/requirements.txt
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSfL --retry 5 -O https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+          pids=""
+          for p in 0 1 2 3; do python -u intro/add.py $p 4 & pids="$pids $!"; done
+          for p in $pids; do wait $p || bad=1; done
+          [ -z "$bad" ]
+          [ "$(ls new/audio | wc -l)" = "$(ls audio | wc -l)" ] && [ "$(ls new/timing | wc -l)" = "$(ls timing | wc -l)" ]
+          mv new/audio/* audio/; mv new/timing/* timing/; touch .titles; du -sh audio
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .titles audio timing && git commit -qm "French audio: book and chapter spoken first" && git push origin HEAD:titles

@@ -1,0 +1,53 @@
+name: Make the French audio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/**', '.github/workflows/make.yml']
+concurrency: make
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r tools/requirements.txt
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSfL --retry 5 -O https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: Read the chapters aloud
+        run: |
+          pids=""
+          for p in 0 1 2 3; do PYTHONPATH=tools python -u tools/make.py 2 $(( ${{ matrix.job }} * 4 + p )) 40 & pids="$pids $!"; done
+          for p in $pids; do wait $p || bad=1; done
+          [ -z "$bad" ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.job }}
+          path: out
+          retention-days: 7
+  save:
+    needs: make
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: |
+          n=$(ls audio/*.mp3 | wc -l); m=$(ls timing/*.json | wc -l); echo "$n chapters, $m timings"; du -sh audio
+          want=$(python3 -c "import json,glob;H='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA'.split();print(sum(len(json.load(open(f))['chapters']) for f in glob.glob('tools/text/*.json') if (f[11:-5] in H)==(2==1)))")
+          [ "$n" = "$want" ] && [ "$m" = "$want" ]
+          touch .nojekyll
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .nojekyll audio timing && git commit -qm "French audio: $n chapters" && git push
