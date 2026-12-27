@@ -19,10 +19,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q voxcpm faster-whisper --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.8.0 torchaudio==2.8.0 voxcpm faster-whisper --extra-index-url https://download.pytorch.org/whl/cpu
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: python -u t.py ${{ matrix.i }} 2>&1 | grep -v "it/s" | tee log${{ matrix.i }}.txt
+      - shell: bash
+        run: python -u t.py ${{ matrix.i }} 2>&1 | grep -v "it/s" | tee log${{ matrix.i }}.txt
       - run: ffmpeg -loglevel error -y -i voice${{ matrix.i }}.wav -af loudnorm=I=-16:TP=-1.5 -ar 44100 -b:a 96k voice${{ matrix.i }}.mp3; cp ref.wav ref${{ matrix.i }}.wav
       - uses: actions/upload-artifact@v4
         if: always()
