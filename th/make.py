@@ -1,6 +1,6 @@
 import sys,os,json,time,re,glob,numpy as np,soundfile as sf,torch,torchaudio
 sys.path.insert(0,'th'); from check import compare
-job,jobs,books=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3].split(','); T0=time.time(); LIMIT=5*3600
+K=json.load(open('th/job.json')); job,jobs=int(sys.argv[1]),K['shards']; books=sorted({x[0] for x in K['todo']}); todo={tuple(x) for x in K['todo']}; T0=time.time(); LIMIT=5*3600
 torch.set_num_threads(4)
 import voxcpm.model.voxcpm2 as vm; vm.pick_runtime_dtype=lambda device,d:'bfloat16'
 from voxcpm import VoxCPM
@@ -9,9 +9,9 @@ J=[]
 for b in books:
     d=json.load(open(f'th/text/{b}.json'))
     for c,x in d['chapters'].items(): J+=[(b,int(c),0,f"{d['title']} บทที่ {c}")]+[(b,int(c),i,v) for i,v in enumerate(x['verses'],1) if v]
-J.sort(key=lambda j:(-len(j[3]),j)); load=[0]*jobs; mine=[]
+J=[j for j in J if j[:3] in todo]; J.sort(key=lambda j:(-len(j[3]),j)); load=[0]*jobs; mine=[]
 for j in J:
-    k=load.index(min(load)); load[k]+=len(j[3])+4; k==job and mine.append(j)
+    k=load.index(min(load)); load[k]+=len(j[3])+12; k==job and mine.append(j)
 REF=json.load(open('text.json'))['JHN3'][1]; m=VoxCPM.from_pretrained('openbmb/VoxCPM2',load_denoiser=False,optimize=False,device='cpu'); sr=m.tts_model.sample_rate; w=WhisperModel('large-v3-turbo',device='cpu',compute_type='int8',cpu_threads=4); os.makedirs('o',exist_ok=True)
 for n,(b,c,v,t) in enumerate(mine,1):
     if time.time()-T0>LIMIT: print('TIME',len(mine)-n+1,'left',flush=True); break

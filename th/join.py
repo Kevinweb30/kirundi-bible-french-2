@@ -14,4 +14,4 @@ for p in sorted(glob.glob('th/text/*.json')):
                 pos=pos or len(o[0]); v and T.append(round(pos/sr,2)); g=np.zeros(int(sr*(.9 if v==0 else .5)),np.float32); o+=[a,g]; pos+=len(a)+len(g)
             else: T.append(round(pos/sr,2))
         f=f'{b}_{int(c):03d}'; sf.write('j.wav',np.concatenate(o),sr); subprocess.run(['ffmpeg','-loglevel','error','-y','-i','j.wav','-af','loudnorm=I=-16:TP=-1.5','-ar','24000','-ac','1','-b:a','48k',f'th/audio/{f}.mp3'],check=True); json.dump(T,open(f'th/timing/{f}.json','w'))
-json.dump({'verses':n,'tries':tries,'unfinished':left,'to_fix':bad},open('th/report_'+open('th/run.txt').read().strip().replace(',','_')+'.json','w'),ensure_ascii=False,indent=1); print(n,tries,len(bad),left)
+json.dump({'verses':n,'tries':tries,'unfinished':left,'to_fix':bad},open('th/report_'+json.load(open('th/job.json'))['name']+'.json','w'),ensure_ascii=False,indent=1); print(n,tries,len(bad),left)

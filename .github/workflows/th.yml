@@ -2,17 +2,27 @@ name: Thai Bible
 on:
   push:
     branches: [thai-test]
-    paths: ['th/run.txt']
+    paths: ['th/job.json']
 permissions:
   contents: write
+  actions: read
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json;print('m='+json.dumps(list(range(json.load(open('th/job.json'))['shards']))))" >> $GITHUB_OUTPUT
   v:
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     strategy:
       fail-fast: false
       matrix:
-        i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+        i: ${{ fromJSON(needs.plan.outputs.m) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +32,7 @@ jobs:
           pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q torch==2.8.0 torchaudio==2.8.0 voxcpm==2.0.3 faster-whisper --extra-index-url https://download.pytorch.org/whl/cpu
       - shell: bash
-        run: python -u th/make.py ${{ matrix.i }} 19 "$(cat th/run.txt)" 2>&1 | grep -v "it/s"
+        run: python -u th/make.py ${{ matrix.i }} 2>&1 | grep -v "it/s"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -40,7 +50,12 @@ jobs:
           pattern: t*
           path: o
           merge-multiple: true
-      - run: |
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p o; for r in $(python3 -c "import json;print(*json.load(open('th/job.json'))['prev'])"); do gh run download $r -R $GITHUB_REPOSITORY -p 't*' -D prev/$r; done
+          for f in $(find prev -type f 2>/dev/null); do [ -e o/$(basename $f) ] || cp $f o/; done; ls o | wc -l
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; pip install -q numpy soundfile; python3 th/join.py
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add th && git commit -qm "Thai audio: $(cat th/run.txt)" && for k in 1 2 3 4 5; do git pull -q --rebase origin thai-test && git push && exit 0; sleep 15; done; exit 1
+          git add th && git commit -qm "Thai audio"
+          for k in 1 2 3 4 5; do git pull -q --rebase origin thai-test && git push && exit 0; sleep 15; done; exit 1
