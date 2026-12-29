@@ -1278,6 +1278,8 @@ button.lang-quick-btn svg{width:10px;height:10px;flex:none}
 :lang(th) .hvc-text{line-height:1.85}
 :lang(th) .db-verse,:lang(th) .sr-text,:lang(th) .mark-text,:lang(th) .appr-preview .verses{line-height:1.85}
 :lang(th) .home-title{line-height:1.45}
+.nb{white-space:nowrap}
+.home-tagline{text-wrap:balance}
 .verse.fn{color:var(--ink-dim);font-size:.86em}
 .tabbar button[hidden]{display:none}
 body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1338,8 +1340,8 @@ body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
       <img src="images/bible-cover.webp" alt="พระคัมภีร์ไบเบิล" width="168" height="112">
     </div>
     <h2 class="home-title" data-i18n="app.name">พระคัมภีร์ไบเบิล</h2>
-    <p class="home-subtitle" data-i18n="home.subtitle">ฉบับภาษาไทย</p>
-    <p class="home-tagline" data-i18n="home.tagline">อ่านและฟังพระวจนะของพระเจ้าในภาษาของคุณ</p>
+    <p class="home-subtitle" data-i18n="home.subtitle">ในภาษาไทย</p>
+    <p class="home-tagline" data-i18n="home.tagline">อ่านและฟังพระวจนะของพระเจ้าในภาษาของคุณเอง เขียนและแสดงเป็นภาษาไทย</p>
   </div>
   <div class="home-divider"></div>
 
@@ -1858,8 +1860,8 @@ body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
     'vod.stop': { th: "หยุด", en: "Stop" },
     'home.dl': { th: "ดาวน์โหลด", en: "Download" },
     'home.tapHint': { th: "แตะเพื่ออ่านข้อพระคัมภีร์นี้ →", en: "Tap to read these verses →" },
-    'home.subtitle': { th: "ฉบับภาษาไทย", en: "In Thai" },
-    'home.tagline': { th: "อ่านและฟังพระวจนะของพระเจ้าในภาษาของคุณ", en: function(){ return 'Read and listen to the Word of God in ' + (textLang() === 'en' ? 'English' : 'Thai') + '.'; } },
+    'home.subtitle': { th: "ในภาษาไทย", en: "In Thai" },
+    'home.tagline': { th: function(){ return textLang() === 'en' ? 'อ่านและฟังพระวจนะของพระเจ้า เขียนและแสดงเป็นภาษาอังกฤษ' : 'อ่านและฟังพระวจนะของพระเจ้าในภาษาของคุณเอง เขียนและแสดงเป็นภาษาไทย'; }, en: function(){ return textLang() === 'en' ? 'Read and listen to the Word of God. It is written and shown in English.' : 'Read and listen to the Word of God in your own language. It is written and shown in Thai.'; } },
     'home.resume': { th: "อ่านต่อจากครั้งที่แล้ว", en: "Continue where you left off" },
     'ot': { th: "พันธสัญญาเดิม", en: "Old Testament" },
     'nt': { th: "พันธสัญญาใหม่", en: "New Testament" },
@@ -2676,7 +2678,7 @@ body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
         if (i === 0 && v.text && /^[A-Za-zÀ-ÖØ-öø-ÿŒœ]/.test(v.text)){
           html += '<span class="dropcap">' + esc(v.text.charAt(0)) + '</span>' + esc(v.text.slice(1)) + ' ';
         } else {
-          html += esc(v.text) + ' ';
+          html += esc(v.text).replace(/พระยาห์เวห์/g, '<span class="nb">พระยาห์เวห์</span>') + ' ';
         }
         html += '</span>';
       });
@@ -2868,15 +2870,15 @@ body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
     ['1JN',4,19],['JUD',1,24],['REV',21,4]
   ];
   var DAILY_BG = [
-    'images/daily/1-sunrise-ridge.jpg',
-    'images/daily/2-mountain-lake.jpg',
-    'images/daily/3-cross-sunset.jpg',
-    'images/daily/4-beach-sunrise.jpg',
-    'images/daily/5-misty-valley.jpg',
-    'images/daily/6-waterfall.jpg',
-    'images/daily/7-purple-dusk.jpg',
-    'images/daily/8-mountain-trail.jpg',
-    'images/daily/9-lake-dock.jpg'
+    'images/thai/1-rice-terraces.webp',
+    'images/thai/2-andaman-islands.webp',
+    'images/thai/3-sea-of-mist.webp',
+    'images/thai/4-golden-shower.webp',
+    'images/thai/5-waterfall.webp',
+    'images/thai/6-mekong-sunset.webp',
+    'images/thai/7-pink-blossoms.webp',
+    'images/thai/8-palm-beach.webp',
+    'images/thai/9-cross-hill.webp'
   ];
   function todaysBgImage(){
     return DAILY_BG[dayOfYear() % DAILY_BG.length];
@@ -2888,7 +2890,8 @@ body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
   function thaiPieces(text){
     try {
       var out = [];
-      Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text)).forEach(function(g){
+      Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text.replace(/พระยาห์เวห์/g, '\ue000'))).forEach(function(g){
+        g = { segment: g.segment.replace(/\ue000/g, 'พระยาห์เวห์') };
         if (out.length && /^[\s”’!?,.ๆฯ)]+$/.test(g.segment)) out[out.length - 1] += g.segment;
         else if (out.length && /[“‘(]$/.test(out[out.length - 1])) out[out.length - 1] += g.segment;
         else out.push(g.segment);

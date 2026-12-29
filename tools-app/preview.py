@@ -1,5 +1,5 @@
 import json,glob,re,os,base64,shutil
-S='/home/claude/thai-bible/'; O='/home/claude/thai-preview/'; shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'images/daily'); os.makedirs(O+'audio'); os.makedirs(O+'packs')
+S='/home/claude/thai-bible/'; O='/home/claude/thai-preview/'; shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'images/thai'); os.makedirs(O+'audio'); os.makedirs(O+'packs')
 rd=lambda f:json.load(open(f,encoding='utf8'))
 P={'th':{},'en':{}}
 for f in glob.glob(S+'data/**/*.json',recursive=True):
@@ -27,5 +27,5 @@ shim="""<script>
 </script>
 """
 i=s.rindex('<script>'); s=s[:i]+shim+s[i:]; open(O+'index.html','w',encoding='utf8').write(s)
-for f in glob.glob(S+'images/*.*')+glob.glob(S+'images/daily/*'): shutil.copy(f,O+f[len(S):])
+for f in glob.glob(S+'images/*.*')+glob.glob(S+'images/thai/*'): shutil.copy(f,O+f[len(S):])
 for n in [f'JHN_{c:03d}' for c in range(1,22)]+[f'PSA_{c:03d}' for c in (1,23,91,121,139)]: shutil.copy(f'{S}audio/{n}.mp3',O+'audio/')

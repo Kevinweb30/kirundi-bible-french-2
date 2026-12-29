@@ -10,7 +10,7 @@
  *  - Audio is NOT handled here. Online it streams normally; downloaded audio is
  *    kept by the page itself (Cache Storage) and played from there.
  */
-var SHELL = 'thaibible-shell-v1';
+var SHELL = 'thaibible-shell-v2';
 var SHELL_FILES = [
   'index.html',
   'data/daily-verses.json',
@@ -30,15 +30,15 @@ var SHELL_FILES = [
   'fonts/noto-serif-thai-thai-400-normal.woff2',
   'fonts/noto-serif-thai-thai-600-normal.woff2',
   'fonts/noto-serif-thai-thai-700-normal.woff2',
-  'images/daily/1-sunrise-ridge.jpg',
-  'images/daily/2-mountain-lake.jpg',
-  'images/daily/3-cross-sunset.jpg',
-  'images/daily/4-beach-sunrise.jpg',
-  'images/daily/5-misty-valley.jpg',
-  'images/daily/6-waterfall.jpg',
-  'images/daily/7-purple-dusk.jpg',
-  'images/daily/8-mountain-trail.jpg',
-  'images/daily/9-lake-dock.jpg'
+  'images/thai/1-rice-terraces.webp',
+  'images/thai/2-andaman-islands.webp',
+  'images/thai/3-sea-of-mist.webp',
+  'images/thai/4-golden-shower.webp',
+  'images/thai/5-waterfall.webp',
+  'images/thai/6-mekong-sunset.webp',
+  'images/thai/7-pink-blossoms.webp',
+  'images/thai/8-palm-beach.webp',
+  'images/thai/9-cross-hill.webp'
 ];
 var PAGE_TIMEOUT_MS = 4000;
 

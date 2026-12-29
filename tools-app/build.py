@@ -25,6 +25,7 @@ def fix(m):
     k=m.group(2); return m.group(1)+T[k]+m.group(3) if k in T and not T[k].startswith('ƒ') else m.group(0)
 s=re.sub(r'(data-i18n="([\w.]+)">)[^<]*(<)',lambda m:fix(m),s)
 s=re.sub(r'aria-label="[^"]*"( data-i18n-aria="([\w.]+)")',lambda m:f'aria-label="{T[m.group(2)]}"{m.group(1)}',s)
+s=re.sub(r'(data-i18n="home.tagline">)[^<]*',lambda m:m[1]+'อ่านและฟังพระวจนะของพระเจ้าในภาษาของคุณเอง เขียนและแสดงเป็นภาษาไทย',s)
 r('title="Kuraho"','title="เอาออก"'); r('<strong id="hsCount">0</strong><span id="hsLabel">imisi ikurikirana</span><small id="hsSub">Soma uno musi kugira utangure</small>','<strong id="hsCount">0</strong><span id="hsLabel">วันติดต่อกัน</span><small id="hsSub">เริ่มอ่านวันนี้</small>')
 r('<h3 id="hpcTitle">Gahunda yo gusoma</h3>','<h3 id="hpcTitle">แผนการอ่าน</h3>'); r('<p id="hpcSub">Soma Bibiliya buke buke buri musi</p>','<p id="hpcSub">อ่านพระคัมภีร์วันละเล็กละน้อย</p>'); r('<span id="hvcPlayLabel">Umviriza</span>','<span id="hvcPlayLabel">ฟัง</span>'); r('(Ikirundi)','(ภาษาไทย)'); r('Nta majwi ahari kuri iki gice (audio not added yet)','บทนี้ยังไม่มีเสียงอ่าน')
 # audio
@@ -68,7 +69,8 @@ r("""    var words = text.split(' ');
   function thaiPieces(text){
     try {
       var out = [];
-      Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text)).forEach(function(g){
+      Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text.replace(/พระยาห์เวห์/g, '\\ue000'))).forEach(function(g){
+        g = { segment: g.segment.replace(/\\ue000/g, 'พระยาห์เวห์') };
         if (out.length && /^[\\s”’!?,.ๆฯ)]+$/.test(g.segment)) out[out.length - 1] += g.segment;
         else if (out.length && /[“‘(]$/.test(out[out.length - 1])) out[out.length - 1] += g.segment;
         else out.push(g.segment);
@@ -93,6 +95,7 @@ s=s.replace("</style>","""
 :lang(th) .hvc-text{line-height:1.85}
 :lang(th) .db-verse,:lang(th) .sr-text,:lang(th) .mark-text,:lang(th) .appr-preview .verses{line-height:1.85}
 :lang(th) .home-title{line-height:1.45}
+.home-tagline{text-wrap:balance}
 .verse.fn{color:var(--ink-dim);font-size:.86em}
 .tabbar button[hidden]{display:none}
 body.screen-home .tabbar{grid-template-columns:repeat(3,1fr)}
@@ -125,6 +128,10 @@ s=s.replace("  function buildSheetHtml(","  var PREVIEW_TH = "+json.dumps(json.l
 s=s.replace("cacheOfflineAsset('images/bible-cover.jpg')","cacheOfflineAsset('images/bible-cover.webp')").replace("border-radius:16px;\n  object-fit:contain;display:block;\n  box-shadow:0 10px 22px rgba(0,0,0,.28);","\n  object-fit:contain;display:block;margin:0 auto;")
 open('/home/claude/thai-bible/index.html','w',encoding='utf8').write(s)
 p='/home/claude/thai-bible/index.html'; s=open(p,encoding='utf8').read()
+assert s.count("esc(v.text) + ' ';")==1
+s=s.replace("esc(v.text) + ' ';","esc(v.text).replace(/พระยาห์เวห์/g, '<span class=\"nb\">พระยาห์เวห์</span>') + ' ';").replace(".home-tagline{text-wrap",".nb{white-space:nowrap}\n.home-tagline{text-wrap",1)
+BG=['images/thai/1-rice-terraces.webp', 'images/thai/2-andaman-islands.webp', 'images/thai/3-sea-of-mist.webp', 'images/thai/4-golden-shower.webp', 'images/thai/5-waterfall.webp', 'images/thai/6-mekong-sunset.webp', 'images/thai/7-pink-blossoms.webp', 'images/thai/8-palm-beach.webp', 'images/thai/9-cross-hill.webp']
+s=re.sub(r"var DAILY_BG = \[[\s\S]*?\];",lambda m:'var DAILY_BG = [\n    '+',\n    '.join("'"+x+"'" for x in BG)+'\n  ];',s,count=1)
 if not s.lstrip().lower().startswith('<!doctype'): s='<!DOCTYPE html>\n<html lang="th">\n'+s
 s=s.replace('<title>พระคัมภีร์ไบเบิล</title>','<title>พระคัมภีร์ไบเบิล</title>\n<meta name="claude:search" content="A Thai Bible reading app, พระคัมภีร์ไบเบิล, laid out for a phone. A person reads the whole Bible in Thai or English, listens to chapters while each verse lights up, searches, saves verses, follows a reading plan and makes verse pictures. Calm cream or dark pages, a black Bible with an olive branch on top.">',1)
 s=s.replace("body.screen-home .tabbar{grid-template-columns:repeat(3,1fr)}","body.screen-home .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}")
