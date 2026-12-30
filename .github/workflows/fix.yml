@@ -1,0 +1,31 @@
+name: Thai verses again
+on:
+  push:
+    branches: [thai-test]
+    paths: ['th/fix.json']
+permissions:
+  contents: write
+jobs:
+  l:
+    runs-on: ubuntu-24.04
+    strategy: {matrix: {i: [0,1,2,3]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.8.0 torchaudio==2.8.0 voxcpm==2.0.3 faster-whisper --extra-index-url https://download.pytorch.org/whl/cpu
+          python3 -u th/fix.py ${{ matrix.i }} 2>&1 | grep -v "it/s"
+      - uses: actions/upload-artifact@v4
+        with: {name: 'l${{ matrix.i }}', path: 'fx'}
+  s:
+    needs: l
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'l*', path: th/fixed, merge-multiple: true}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add th/fixed && git commit -qm "Verses read again" && for i in 1 2 3; do git pull -q --rebase origin thai-test && git push -q origin thai-test && break; sleep 5; done
