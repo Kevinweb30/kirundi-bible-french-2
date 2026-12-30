@@ -1,0 +1,26 @@
+name: Thai second listening
+on:
+  push:
+    branches: [thai-test]
+    paths: ['th/listen/list.json']
+permissions:
+  contents: write
+jobs:
+  l:
+    runs-on: ubuntu-24.04
+    strategy: {matrix: {i: [0,1,2,3]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper && python3 -u th/listen.py ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'l${{ matrix.i }}', path: 'listen*.json'}
+  s:
+    needs: l
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'l*', path: th/heard, merge-multiple: true}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add th/heard && git commit -qm "Second listening" && for i in 1 2 3; do git pull -q --rebase origin thai-test && git push -q origin thai-test && break; sleep 5; done
