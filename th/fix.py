@@ -9,10 +9,10 @@ REF=json.load(open('text.json'))['JHN3'][1]; m=VoxCPM.from_pretrained('openbmb/V
 dig=[t for t in range(50257) if re.search(r'[0-9A-Za-z%]',w.hf_tokenizer.decode([t]))]
 for k,t in L[i::4]:
     best=None
-    for n in range(7):
-        torch.manual_seed(900001+n*131+i); a=np.asarray(m.generate(text=spoken(t),reference_wav_path='john3/ref.wav',prompt_wav_path='john3/ref.wav',prompt_text=REF,cfg_value=2.0,inference_timesteps=10,max_len=max(60,4*len(t)),retry_badcase=False),dtype=np.float32); l=np.where(abs(a)>.01)[0]
+    for n in range(4):
+        torch.manual_seed(700001+n*131+i); a=np.asarray(m.generate(text=spoken(t),reference_wav_path='john3/ref.wav',prompt_wav_path='john3/ref.wav',prompt_text=REF,cfg_value=2.0,inference_timesteps=10,max_len=max(60,4*len(t)),retry_badcase=False),dtype=np.float32); l=np.where(abs(a)>.01)[0]
         if not len(l): continue
         a=a[max(0,l[0]-sr//20):l[-1]+sr//8]; h=''.join(q.text for q in w.transcribe(torchaudio.functional.resample(torch.tensor(a),sr,16000).numpy(),language='th',beam_size=5,condition_on_previous_text=False,suppress_tokens=[-1]+dig)[0]); bad,e=compare(t,h,len(a)/sr); s=(len(bad),e); print(k,n,bad,round(e,3),h,flush=True)
         if best is None or s<best[0]: best=(s,a,h,bad)
-        if n>=2 and not best[3]: break
+        if n>=1 and not best[3]: break
     sf.write(f'fx/{k}.flac',best[1],sr); json.dump({'text':t,'heard':best[2],'bad':best[3]},open(f'fx/{k}.json','w'),ensure_ascii=False)
