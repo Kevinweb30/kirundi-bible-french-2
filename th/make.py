@@ -17,7 +17,7 @@ for n,(b,c,v,t) in enumerate(mine,1):
     if time.time()-T0>LIMIT: print('TIME',len(mine)-n+1,'left',flush=True); break
     best=None
     for k in range(4):
-        torch.manual_seed(c*1000+v+7919*k+50021); a=np.asarray(m.generate(text=spoken(t),reference_wav_path='john3/ref.wav',prompt_wav_path='john3/ref.wav',prompt_text=REF,cfg_value=2.0,inference_timesteps=10),dtype=np.float32)
+        torch.manual_seed(c*1000+v+7919*k+50021); a=np.asarray(m.generate(text=spoken(t),reference_wav_path='john3/ref.wav',prompt_wav_path='john3/ref.wav',prompt_text=REF,cfg_value=2.0,inference_timesteps=10,max_len=max(60,4*len(t)),retry_badcase=False),dtype=np.float32)
         l=np.where(abs(a)>.01)[0]
         if not len(l): continue
         a=a[max(0,l[0]-sr//20):l[-1]+sr//8]; h=''.join(q.text for q in w.transcribe(torchaudio.functional.resample(torch.tensor(a),sr,16000).numpy(),language='th',beam_size=5,condition_on_previous_text=False)[0]); bad,e=compare(t,h,len(a)/sr); s=(len(bad),e)
