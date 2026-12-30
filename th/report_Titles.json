@@ -1,15 +1,7 @@
 {
- "verses": 5718,
- "tries": 5971,
- "unfinished": [
-  [
-   "JOL",
-   "3",
-   [
-    0
-   ]
-  ]
- ],
+ "verses": 5740,
+ "tries": 5993,
+ "unfinished": [],
  "to_fix": [
   {
    "b": "EZK",
