@@ -54,6 +54,8 @@ s=s[:a]+"""          '<strong>Biblica® Open Thai Common Version 2025</strong><b
           '<br><br>' +
           'This app is independent. It is not published or endorsed by Biblica, Inc.' +
 """+s[b:]
+r("var TH_AUDIO_BASE = 'audio/';","var TH_AUDIO_BASE = 'https://kevinweb30.github.io/thai-bible-audio-';"); r("  // Where the Thai recording is kept. 'audio/' = next to this page.","  // The Thai recording: also two sites, Genesis-Psalms and Proverbs-Revelation.")
+r("var AUDIO_BASES = { en: EN_AUDIO_BASE };","var AUDIO_BASES = { en: EN_AUDIO_BASE };"); r("    var base = TH_AUDIO_BASE;\n",""); r("    if (al !== 'th') base = AUDIO_BASES[al] + (","    var base = (al === 'th' ? TH_AUDIO_BASE : AUDIO_BASES[al]) + (")
 # fonts kept inside the app
 a=s.index("      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis"); b=s.index("      document.head.appendChild(l);\n",a)+len("      document.head.appendChild(l);\n"); s=s[:a]+s[b:]
 ff=''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-display:swap;src:url(fonts/{f}-{sub}-{w}-normal.woff2) format('woff2');unicode-range:{u}}}\n" for n,f in(('Noto Serif Thai','noto-serif-thai'),('Noto Sans Thai','noto-sans-thai')) for w in(400,500,600,700) for sub,u in(('thai','U+0E01-0E5B,U+200C-200D,U+25CC'),('latin','U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF')))

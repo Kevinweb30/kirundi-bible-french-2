@@ -20,7 +20,7 @@ for b in I['books']:
     B={'title':P['title'],'chapters':{}}
     for c,x in P['chapters'].items():
         T=None
-        for d in ('/home/claude/thai-test/th/timing/','/home/claude/thai/mac-timing/'):
+        for d in ('/home/claude/final/timing/',):
             f=f'{d}{code}_{int(c):03d}.json'
             if os.path.exists(f): T=json.load(open(f))
         if T: assert len(T)==len(x['verses']); timed+=1
